@@ -4,54 +4,50 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { ShoppingCart, Clock, CheckCircle, AlertCircle, XCircle } from "lucide-react"
+import { formatCurrency } from '@/lib/currency'
 
-const recentOrders = [
-  {
-    id: "ORD-001",
-    customer: "Marie Dubois",
-    email: "marie@example.com",
-    amount: "€1,299.00",
-    status: "completed",
-    time: "Il y a 2 min",
-    avatar: "/woman-avatar.png",
-  },
-  {
-    id: "ORD-002",
-    customer: "Jean Martin",
-    email: "jean@example.com",
-    amount: "€899.00",
-    status: "processing",
-    time: "Il y a 15 min",
-    avatar: "/man-avatar.png",
-  },
-  {
-    id: "ORD-003",
-    customer: "Sophie Laurent",
-    email: "sophie@example.com",
-    amount: "€2,199.00",
-    status: "pending",
-    time: "Il y a 1h",
-    avatar: "/woman-avatar-2.png",
-  },
-  {
-    id: "ORD-004",
-    customer: "Pierre Durand",
-    email: "pierre@example.com",
-    amount: "€599.00",
-    status: "cancelled",
-    time: "Il y a 2h",
-    avatar: "/man-avatar-2.png",
-  },
-  {
-    id: "ORD-005",
-    customer: "Emma Moreau",
-    email: "emma@example.com",
-    amount: "€1,599.00",
-    status: "completed",
-    time: "Il y a 3h",
-    avatar: "/woman-avatar-3.png",
-  },
-]
+import React, { useEffect, useState } from 'react'
+import { jsonFetch } from '@/lib/api'
+
+type RecentOrder = {
+  id: string
+  customer: string
+  email?: string
+  amount: number
+  status: 'completed' | 'processing' | 'pending' | 'cancelled' | string
+  time?: string
+  avatar?: string
+}
+
+function useRecentOrders(limit = 5) {
+  const [data, setData] = useState<RecentOrder[] | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let mounted = true
+    setLoading(true)
+    jsonFetch(`/api/orders?limit=${limit}`)
+      .then((json) => {
+        if (!mounted) return
+        setData(Array.isArray(json) ? json : json.data || [])
+      })
+      .catch((err) => {
+        if (!mounted) return
+        setError(err.message || 'Erreur lors du chargement')
+      })
+      .finally(() => {
+        if (!mounted) return
+        setLoading(false)
+      })
+
+    return () => {
+      mounted = false
+    }
+  }, [limit])
+
+  return { data, loading, error }
+}
 
 const statusConfig = {
   completed: { label: "Terminée", icon: CheckCircle, color: "text-chart-3 bg-chart-3/10" },
@@ -62,6 +58,8 @@ const statusConfig = {
 
 import { cn } from "@/lib/utils"
 export function RecentOrders() {
+  const { data: recentOrders, loading, error } = useRecentOrders(5)
+
   return (
     <Card className="border-border/50 bg-card/50 backdrop-blur-sm transition-all duration-500 animate-fade-in">
       <CardHeader>
@@ -73,8 +71,13 @@ export function RecentOrders() {
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
-          {recentOrders.map((order, i) => {
-            const status = statusConfig[order.status as keyof typeof statusConfig]
+          {loading && <div className="text-sm text-muted-foreground">Chargement...</div>}
+          {error && <div className="text-sm text-destructive">Erreur: {error}</div>}
+          {!loading && !error && (!recentOrders || recentOrders.length === 0) && (
+            <div className="text-sm text-muted-foreground">Aucune commande trouvée</div>
+          )}
+          {!loading && !error && recentOrders && recentOrders.map((order: RecentOrder, i: number) => {
+            const status = statusConfig[order.status as keyof typeof statusConfig] || { label: order.status, icon: Clock, color: 'text-muted-foreground' }
             const StatusIcon = status.icon
             return (
               <div key={order.id} className={cn("flex items-center space-x-4 transition-all duration-500", `animate-fade-in delay-[${i * 100}ms]`)}>
@@ -85,7 +88,7 @@ export function RecentOrders() {
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
                     <p className="text-sm font-medium text-foreground truncate">{order.customer}</p>
-                    <p className="text-sm font-medium text-foreground">{order.amount}</p>
+                    <p className="text-sm font-medium text-foreground">{formatCurrency(order.amount as number)}</p>
                   </div>
                   <div className="flex items-center justify-between">
                     <p className="text-xs text-muted-foreground truncate">{order.id}</p>

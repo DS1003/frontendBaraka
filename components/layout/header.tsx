@@ -15,7 +15,9 @@ import {
 	DropdownMenuSeparator,
 	DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
-import { LogOut, User, Settings, BellRing } from "lucide-react"
+import { LogOut, User, Settings, BellRing, Check, X as XIcon } from "lucide-react"
+import { useEffect } from "react"
+import { jsonFetch } from '@/lib/api'
 import { usePathname } from "next/navigation"
 
 const navigation = [
@@ -30,6 +32,56 @@ export function DashboardHeader() {
 	const { user, logout } = useAuth()
 	const pathname = usePathname()
 	const [menuOpen, setMenuOpen] = useState(false)
+	const [notifications, setNotifications] = useState<any[]>([])
+	const [notifLoading, setNotifLoading] = useState(true)
+
+	useEffect(() => {
+		let active = true
+		const fetchNotifs = () => {
+			setNotifLoading(true)
+			jsonFetch('/api/notifications')
+				.then(data => {
+					if (!active) return
+					setNotifications(data)
+					const unread = data.filter((n:any) => !n.read).length
+					const badgeEl = document.getElementById('notif-badge')
+					if (badgeEl) badgeEl.textContent = String(unread)
+					const listEl = document.getElementById('notif-list')
+					if (listEl) {
+						listEl.innerHTML = ''
+						if (data.length === 0) {
+							listEl.innerHTML = '<div class="p-2 text-muted-foreground text-sm">Aucune notification récente</div>'
+						} else {
+							data.slice(0, 10).forEach((n:any) => {
+								const div = document.createElement('div')
+								div.className = 'p-2 border-b border-border/50'
+								div.innerHTML = `<div class="text-sm font-medium">${n.title}</div><div class="text-xs text-muted-foreground">${n.message}</div>`
+								listEl.appendChild(div)
+							})
+						}
+					}
+					setNotifLoading(false)
+				})
+				.catch(() => setNotifLoading(false))
+		}
+		fetchNotifs()
+		const interval = setInterval(fetchNotifs, 10000)
+		return () => { active = false; clearInterval(interval) }
+	}, [])
+
+	const markAllRead = () => {
+		jsonFetch('/api/notifications/mark-read', { method: 'POST' })
+			.then(() => {
+				setNotifications((prev) => prev.map(n => ({ ...n, read: true })))
+				const badgeEl = document.getElementById('notif-badge')
+				if (badgeEl) badgeEl.textContent = '0'
+				const listEl = document.getElementById('notif-list')
+				if (listEl) {
+					// mettre à jour l'affichage pour montrer que c'est lu
+				}
+			})
+			.catch(() => { /* ignore */ })
+	}
 
 	return (
 		<header className="w-full px-6 py-4 border-b border-border bg-background/80 backdrop-blur-sm flex items-center justify-between">
@@ -41,19 +93,27 @@ export function DashboardHeader() {
 						{/* Bouton notifications moderne */}
 						<DropdownMenu>
 							<DropdownMenuTrigger asChild>
-								<Button variant="ghost" className="relative p-2 rounded-full hover:bg-muted transition-colors">
+								<Button variant="ghost" className="relative p-2 rounded-full hover:bg-muted transition-colors" aria-label="Notifications">
 									<BellRing className="h-6 w-6 text-primary" />
 									{/* Badge dynamique */}
-									<span className="absolute -top-1 -right-1 bg-destructive text-white text-xs px-1.5 py-0.5 rounded-full shadow">3</span>
+									{/** badge non-lus */}
+									<span id="notif-badge" className="absolute -top-1 -right-1 bg-destructive text-white text-xs px-1.5 py-0.5 rounded-full shadow">0</span>
 								</Button>
 							</DropdownMenuTrigger>
 							<DropdownMenuContent align="end" className="w-80 animate-slide-in">
 								<DropdownMenuLabel>Notifications</DropdownMenuLabel>
 								<DropdownMenuSeparator />
-								{/* Ici on peut afficher la liste des notifications dynamiques */}
-								<div className="max-h-64 overflow-y-auto">
-									{/* ... notifications dynamiques ... */}
-									<div className="p-2 text-muted-foreground text-sm">Aucune notification récente</div>
+								<div id="notif-list" className="max-h-64 overflow-y-auto">
+									<div className="p-2 text-muted-foreground text-sm">Chargement...</div>
+								</div>
+								<DropdownMenuSeparator />
+								<div className="px-3 py-2 flex items-center justify-between">
+									<Button variant="ghost" size="sm" id="mark-read-btn">
+										<Check className="mr-2 h-4 w-4" /> Tout marquer lu
+									</Button>
+									<Button variant="ghost" size="sm">
+										<Link href="/notifications">Voir tout</Link>
+									</Button>
 								</div>
 							</DropdownMenuContent>
 						</DropdownMenu>

@@ -2,6 +2,7 @@
 
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Area, AreaChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts"
+import { formatCurrency } from '@/lib/currency'
 
 const data = [
   { month: "Jan", revenue: 12000, orders: 45 },
@@ -44,7 +45,7 @@ export function RevenueChart() {
               axisLine={false}
               tickLine={false}
               tick={{ fill: "hsl(var(--muted-foreground))", fontSize: 12 }}
-              tickFormatter={(value) => `€${value / 1000}k`}
+              tickFormatter={(value) => formatCurrency(value)}
             />
             <Tooltip
               content={({ active, payload, label }) => {
@@ -54,7 +55,7 @@ export function RevenueChart() {
                       <div className="grid grid-cols-2 gap-2">
                         <div className="flex flex-col">
                           <span className="text-[0.70rem] uppercase text-muted-foreground">Revenus</span>
-                          <span className="font-bold text-foreground">€{payload[0].value?.toLocaleString()}</span>
+                          <span className="font-bold text-foreground">{formatCurrency(payload[0].value)}</span>
                         </div>
                         <div className="flex flex-col">
                           <span className="text-[0.70rem] uppercase text-muted-foreground">Commandes</span>

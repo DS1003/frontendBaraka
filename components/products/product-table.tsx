@@ -14,6 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
+import { formatCurrency } from '@/lib/currency'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Search, MoreHorizontal, Edit, Trash2, Eye, Plus, ChevronLeft, ChevronRight, Package } from "lucide-react"
@@ -210,7 +211,7 @@ export function ProductTable() {
                     </TableCell>
                     <TableCell className="font-mono text-sm text-muted-foreground">{product.sku}</TableCell>
                     <TableCell>{product.category}</TableCell>
-                    <TableCell className="font-medium">€{product.price.toLocaleString()}</TableCell>
+                    <TableCell className="font-medium">{formatCurrency(product.price)}</TableCell>
                     <TableCell>
                       <span className={product.stock <= 5 ? "text-destructive font-medium" : ""}>{product.stock}</span>
                     </TableCell>

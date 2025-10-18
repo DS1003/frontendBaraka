@@ -31,6 +31,7 @@ import {
   ShoppingCart,
   Filter,
 } from "lucide-react"
+import { formatCurrency } from '@/lib/currency'
 
 interface Order {
   id: string
@@ -300,7 +301,7 @@ export function OrderTable() {
                         </p>
                       </div>
                     </TableCell>
-                    <TableCell className="font-medium">€{order.total.toLocaleString()}</TableCell>
+                    <TableCell className="font-medium">{formatCurrency(order.total)}</TableCell>
                     <TableCell>
                       <Badge variant="secondary" className={status.color}>
                         <StatusIcon className="h-3 w-3 mr-1" />

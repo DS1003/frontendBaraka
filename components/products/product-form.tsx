@@ -1,8 +1,6 @@
 "use client"
 
-import type React from "react"
-
-import { useState } from "react"
+import React, { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -20,8 +18,22 @@ interface ProductFormProps {
   onCancel?: () => void
 }
 
+type ProductFormData = {
+  name: string
+  sku: string
+  description: string
+  category: string
+  price: string | number
+  stock: string | number
+  minStock: string | number
+  weight: string | number
+  dimensions: string
+  isActive: boolean
+  tags: string[]
+}
+
 export function ProductForm({ product, onSave, onCancel }: ProductFormProps) {
-  const [formData, setFormData] = useState({
+  const [formData, setFormData] = useState<ProductFormData>({
     name: product?.name || "",
     sku: product?.sku || "",
     description: product?.description || "",
@@ -32,7 +44,7 @@ export function ProductForm({ product, onSave, onCancel }: ProductFormProps) {
     weight: product?.weight || "",
     dimensions: product?.dimensions || "",
     isActive: product?.isActive ?? true,
-    tags: product?.tags || [],
+    tags: (product?.tags as string[]) || [],
   })
 
   const [isLoading, setIsLoading] = useState(false)
@@ -41,7 +53,7 @@ export function ProductForm({ product, onSave, onCancel }: ProductFormProps) {
 
   const categories = ["Ordinateurs", "Smartphones", "Tablettes", "Audio", "Montres", "Accessoires"]
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
     setIsLoading(true)
 
@@ -78,7 +90,7 @@ export function ProductForm({ product, onSave, onCancel }: ProductFormProps) {
   const removeTag = (tagToRemove: string) => {
     setFormData((prev) => ({
       ...prev,
-      tags: prev.tags.filter((tag) => tag !== tagToRemove),
+      tags: prev.tags.filter((tag: string) => tag !== tagToRemove),
     }))
   }
 
@@ -100,7 +112,7 @@ export function ProductForm({ product, onSave, onCancel }: ProductFormProps) {
               <Input
                 id="name"
                 value={formData.name}
-                onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
                 placeholder="Ex: MacBook Pro 16 pouces"
                 className="bg-input border-border/50"
                 required
@@ -115,7 +127,7 @@ export function ProductForm({ product, onSave, onCancel }: ProductFormProps) {
                   <Input
                     id="sku"
                     value={formData.sku}
-                    onChange={(e) => setFormData((prev) => ({ ...prev, sku: e.target.value }))}
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData((prev) => ({ ...prev, sku: e.target.value }))}
                     placeholder="MBP-16-001"
                     className="pl-10 bg-input border-border/50"
                     required
@@ -145,20 +157,20 @@ export function ProductForm({ product, onSave, onCancel }: ProductFormProps) {
 
             <div className="space-y-2">
               <Label htmlFor="description">Description</Label>
-              <Textarea
+                <Textarea
                 id="description"
                 value={formData.description}
-                onChange={(e) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
+                onChange={(e: React.ChangeEvent<HTMLTextAreaElement>) => setFormData((prev) => ({ ...prev, description: e.target.value }))}
                 placeholder="Description détaillée du produit..."
                 className="bg-input border-border/50 min-h-20"
               />
             </div>
 
             <div className="flex items-center space-x-2">
-              <Switch
+                <Switch
                 id="isActive"
                 checked={formData.isActive}
-                onCheckedChange={(checked) => setFormData((prev) => ({ ...prev, isActive: checked }))}
+                onCheckedChange={(checked: boolean) => setFormData((prev) => ({ ...prev, isActive: checked }))}
               />
               <Label htmlFor="isActive">Produit actif</Label>
             </div>
@@ -176,7 +188,7 @@ export function ProductForm({ product, onSave, onCancel }: ProductFormProps) {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="price">Prix (€) *</Label>
+              <Label htmlFor="price">Prix (XOF) *</Label>
               <div className="relative">
                 <Euro className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
@@ -184,7 +196,7 @@ export function ProductForm({ product, onSave, onCancel }: ProductFormProps) {
                   type="number"
                   step="0.01"
                   value={formData.price}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, price: e.target.value }))}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData((prev) => ({ ...prev, price: e.target.value }))}
                   placeholder="0.00"
                   className="pl-10 bg-input border-border/50"
                   required
@@ -199,7 +211,7 @@ export function ProductForm({ product, onSave, onCancel }: ProductFormProps) {
                   id="stock"
                   type="number"
                   value={formData.stock}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, stock: e.target.value }))}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData((prev) => ({ ...prev, stock: e.target.value }))}
                   placeholder="0"
                   className="bg-input border-border/50"
                   required
@@ -212,7 +224,7 @@ export function ProductForm({ product, onSave, onCancel }: ProductFormProps) {
                   id="minStock"
                   type="number"
                   value={formData.minStock}
-                  onChange={(e) => setFormData((prev) => ({ ...prev, minStock: e.target.value }))}
+                  onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData((prev) => ({ ...prev, minStock: e.target.value }))}
                   placeholder="5"
                   className="bg-input border-border/50"
                 />
@@ -226,7 +238,7 @@ export function ProductForm({ product, onSave, onCancel }: ProductFormProps) {
                 type="number"
                 step="0.01"
                 value={formData.weight}
-                onChange={(e) => setFormData((prev) => ({ ...prev, weight: e.target.value }))}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData((prev) => ({ ...prev, weight: e.target.value }))}
                 placeholder="0.00"
                 className="bg-input border-border/50"
               />
@@ -237,7 +249,7 @@ export function ProductForm({ product, onSave, onCancel }: ProductFormProps) {
               <Input
                 id="dimensions"
                 value={formData.dimensions}
-                onChange={(e) => setFormData((prev) => ({ ...prev, dimensions: e.target.value }))}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFormData((prev) => ({ ...prev, dimensions: e.target.value }))}
                 placeholder="30 x 20 x 2"
                 className="bg-input border-border/50"
               />
@@ -257,13 +269,13 @@ export function ProductForm({ product, onSave, onCancel }: ProductFormProps) {
             <CardDescription>Ajoutez des mots-clés pour faciliter la recherche</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
-            <div className="flex space-x-2">
+              <div className="flex space-x-2">
               <Input
                 value={newTag}
-                onChange={(e) => setNewTag(e.target.value)}
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => setNewTag(e.target.value)}
                 placeholder="Nouveau tag..."
                 className="bg-input border-border/50"
-                onKeyPress={(e) => e.key === "Enter" && (e.preventDefault(), addTag())}
+                onKeyDown={(e: React.KeyboardEvent<HTMLInputElement>) => e.key === "Enter" && (e.preventDefault(), addTag())}
               />
               <Button type="button" onClick={addTag} variant="outline" className="bg-transparent">
                 Ajouter

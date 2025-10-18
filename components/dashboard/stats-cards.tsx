@@ -7,6 +7,8 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
 import { TrendingUp, TrendingDown, Package, ShoppingCart, Users } from "lucide-react"
 import { cn } from "@/lib/utils"
+import { formatCurrency } from '@/lib/currency'
+import { jsonFetch } from '@/lib/api'
 
 function StatCard({ title, value, change, changeLabel, icon: Icon, trend, loading }: {
   title: string
@@ -49,8 +51,7 @@ export function StatsCards() {
 
   useEffect(() => {
     setLoading(true)
-    fetch("/api/dashboard/stats")
-      .then((res) => res.json())
+    jsonFetch("/api/dashboard/stats")
       .then((data) => {
         setStats(data)
         setLoading(false)
@@ -62,7 +63,7 @@ export function StatsCards() {
   const cards = [
     {
       title: "Chiffre d'affaires",
-      value: stats ? `€${Number(stats.totalRevenue).toLocaleString()}` : "...",
+  value: stats ? formatCurrency(Number(stats.totalRevenue)) : "...",
       change: 12.5,
       changeLabel: "vs mois dernier",
       icon: TrendingUp,

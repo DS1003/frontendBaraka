@@ -19,6 +19,7 @@ import {
   Edit,
   Printer,
 } from "lucide-react"
+import { formatCurrency } from '@/lib/currency'
 
 interface OrderDetailsProps {
   orderId: string
@@ -148,7 +149,7 @@ export function OrderDetails({ orderId }: OrderDetailsProps) {
                       <p className="text-sm text-muted-foreground">SKU: {item.sku}</p>
                     </div>
                     <div className="text-right">
-                      <p className="font-medium">€{item.price.toLocaleString()}</p>
+                      <p className="font-medium">{formatCurrency(item.price)}</p>
                       <p className="text-sm text-muted-foreground">Qté: {item.quantity}</p>
                     </div>
                   </div>
@@ -157,23 +158,23 @@ export function OrderDetails({ orderId }: OrderDetailsProps) {
 
               <Separator className="my-4" />
 
-              <div className="space-y-2">
+                <div className="space-y-2">
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Sous-total</span>
-                  <span>€{order.subtotal.toLocaleString()}</span>
+                  <span>{formatCurrency(order.subtotal)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Livraison</span>
-                  <span>{order.shipping === 0 ? "Gratuite" : `€${order.shipping}`}</span>
+                  <span>{order.shipping === 0 ? "Gratuite" : formatCurrency(order.shipping)}</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">TVA</span>
-                  <span>€{order.tax.toLocaleString()}</span>
+                  <span>{formatCurrency(order.tax)}</span>
                 </div>
                 <Separator />
                 <div className="flex justify-between text-lg font-semibold">
                   <span>Total</span>
-                  <span>€{order.total.toLocaleString()}</span>
+                  <span>{formatCurrency(order.total)}</span>
                 </div>
               </div>
             </CardContent>
@@ -275,7 +276,7 @@ export function OrderDetails({ orderId }: OrderDetailsProps) {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Total</span>
-                  <span className="font-medium">€{order.total.toLocaleString()}</span>
+                  <span className="font-medium">{formatCurrency(order.total)}</span>
                 </div>
               </div>
             </CardContent>

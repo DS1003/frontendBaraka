@@ -4,52 +4,55 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { TrendingUp, Package } from "lucide-react"
+import { formatCurrency } from '@/lib/currency'
 
-const topProducts = [
-  {
-    id: 1,
-    name: 'MacBook Pro 16"',
-    sales: 156,
-    revenue: "€234,000",
-    change: 12.5,
-    image: "/silver-macbook-on-desk.png",
-  },
-  {
-    id: 2,
-    name: "iPhone 15 Pro",
-    sales: 234,
-    revenue: "€187,200",
-    change: 8.3,
-    image: "/modern-smartphone.png",
-  },
-  {
-    id: 3,
-    name: "AirPods Pro",
-    sales: 189,
-    revenue: "€47,250",
-    change: 15.7,
-    image: "/wireless-earbuds.png",
-  },
-  {
-    id: 4,
-    name: "iPad Air",
-    sales: 145,
-    revenue: "€87,000",
-    change: 6.2,
-    image: "/ipad-on-desk.png",
-  },
-  {
-    id: 5,
-    name: "Apple Watch",
-    sales: 123,
-    revenue: "€49,200",
-    change: 9.8,
-    image: "/apple-watch.jpg",
-  },
-]
+import React, { useEffect, useState } from 'react'
+import { jsonFetch } from '@/lib/api'
+
+type TopProduct = {
+  id: number | string
+  name: string
+  sales: number
+  revenue: number
+  change?: number
+  image?: string
+}
+
+// Fetch dynamic top products from the backend
+function useTopProducts() {
+  const [data, setData] = useState<TopProduct[] | null>(null)
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let mounted = true
+    setLoading(true)
+    jsonFetch('/api/dashboard/top-products')
+      .then((json) => {
+        if (!mounted) return
+        setData(Array.isArray(json) ? json : json.data || [])
+      })
+      .catch((err) => {
+        if (!mounted) return
+        setError(err.message || 'Erreur lors du chargement')
+      })
+      .finally(() => {
+        if (!mounted) return
+        setLoading(false)
+      })
+
+    return () => {
+      mounted = false
+    }
+  }, [])
+
+  return { data, loading, error }
+}
 
 import { cn } from "@/lib/utils"
 export function TopProducts() {
+  const { data: topProducts, loading, error } = useTopProducts()
+
   return (
     <Card className="border-border/50 bg-card/50 backdrop-blur-sm transition-all duration-500 animate-fade-in">
       <CardHeader>
@@ -61,7 +64,12 @@ export function TopProducts() {
       </CardHeader>
       <CardContent>
         <div className="space-y-4">
-          {topProducts.map((product, index) => (
+          {loading && <div className="text-sm text-muted-foreground">Chargement...</div>}
+          {error && <div className="text-sm text-destructive">Erreur: {error}</div>}
+          {!loading && !error && (!topProducts || topProducts.length === 0) && (
+            <div className="text-sm text-muted-foreground">Aucun produit trouvé</div>
+          )}
+          {!loading && !error && topProducts && topProducts.map((product: TopProduct, index: number) => (
             <div key={product.id} className={cn("flex items-center space-x-4 transition-all duration-500", `animate-fade-in delay-[${index * 100}ms]`)}>
               <div className="flex items-center space-x-3 flex-1">
                 <div className="text-sm font-medium text-muted-foreground w-4">#{index + 1}</div>
@@ -77,7 +85,7 @@ export function TopProducts() {
                 </div>
               </div>
               <div className="text-right">
-                <p className="text-sm font-medium text-foreground">{product.revenue}</p>
+                <p className="text-sm font-medium text-foreground">{formatCurrency(product.revenue as number)}</p>
                 <Badge variant="secondary" className="text-chart-3 bg-chart-3/10">
                   <TrendingUp className="h-3 w-3 mr-1" />+{product.change}%
                 </Badge>
