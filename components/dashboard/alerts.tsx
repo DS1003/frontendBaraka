@@ -6,6 +6,7 @@ import { AlertTriangle, Package, TrendingDown, X } from "lucide-react"
 
 
 import { useEffect, useState } from "react"
+import { jsonFetch } from '@/lib/api'
 
 function cn(...classes: (string | undefined | false | null)[]): string {
   return classes.filter(Boolean).join(" ");
@@ -20,10 +21,9 @@ export function Alerts() {
     let active = true
     const fetchAlerts = () => {
       setLoading(true)
-      fetch("/api/notifications")
-        .then((res) => res.json())
+      jsonFetch("/api/notifications")
         .then((data) => {
-          if (active) setAlerts(data)
+          if (active) setAlerts(Array.isArray(data) ? data : (data?.data || []))
           setLoading(false)
         })
         .catch(() => setLoading(false))

@@ -82,8 +82,8 @@ export function RecentOrders() {
             return (
               <div key={order.id} className={cn("flex items-center space-x-4 transition-all duration-500", `animate-fade-in delay-[${i * 100}ms]`)}>
                 <Avatar className="h-10 w-10">
-                  <AvatarImage src={order.avatar || "/placeholder.svg"} alt={order.customer} />
-                  <AvatarFallback>{order.customer.charAt(0)}</AvatarFallback>
+                  <AvatarImage src={order.avatar || "/placeholder.svg"} alt={order.customer ?? 'Client'} />
+                  <AvatarFallback>{(order.customer ?? 'C').charAt(0)}</AvatarFallback>
                 </Avatar>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
